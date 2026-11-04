@@ -3,6 +3,7 @@ const infoButton = document.getElementById('info-button');
 const infoListElement = document.getElementById('info-list');
 const logoutButton = document.getElementById('logout');
 const openAccountBtn = document.getElementById('open-account');
+const closeAccountBtn = document.getElementById('close-account');
 const hideAccountCreator = document.getElementById('hide-account-menu');
 const depoBtn = document.getElementById('deposit');
 const withBtn = document.getElementById('withdraw');
@@ -34,6 +35,7 @@ async function loadUser() {
         .textContent = `Welcome ${frontUser.username}`;
         if(frontUser.usersAccounts && Object.keys(frontUser.usersAccounts).length > 0) {
             document.getElementById('accounts-list').innerHTML = ``
+            accNumList.clear();
             Object.entries(frontUser.usersAccounts).forEach(([accountNumber, account]) => {
                 let statusClass = "";
                 let minimumClass = "";
@@ -124,6 +126,27 @@ async function openAccountForm() {
     <button onclick="submitAccount()">Open</button>`
 }
 
+async function closeAccountForm() {
+    const accNumArray = [...accNumList];
+    document.getElementById('account-form')
+    .innerHTML = `
+    <label>Please select account you wish to close</label>
+    <select id="accCloseList"></select><br>
+    <label>If applical please select overflow account (leave as zero's if closed account doesnt have funds)</label>
+    <select id="accOverflowChoice">
+        <option>000000000000</option>
+    </select><br>
+    <label>Please enter user pin</label>
+    <input id="userPin" type="number" placeholder=0000><br>
+    <button onclick="closeAccount()">Close Account</button>`
+    for(let i = 0; i < accNumArray.length; i++) {
+        document.getElementById('accCloseList').innerHTML += `
+        <option>${accNumArray[i]}</option>`
+        document.getElementById('accOverflowChoice').innerHTML += `
+        <option>${accNumArray[i]}</option>`
+    }
+}
+
 async function hideAccountForm() {
     document.getElementById('account-form')
     .innerHTML = ``;
@@ -173,16 +196,70 @@ async function submitAccount() {
             console.log(response.status);
         }
 
-        const result = await response.json();
+        const result = await response.text();
         document.getElementById('ErrorOrComfirmation')
-        .textContent = result.message;
-        window.location.reload();
+        .textContent = result;
+        await loadUser();
     } catch(ex) {
         console.log(ex.message);
     }
 }
 
 async function closeAccount() {
+    const accToClosed = document.getElementById('accCloseList').value;
+    const overflowAcc = document.getElementById('accOverflowChoice').value;
+    const userPin = document.getElementById('userPin').valueAsNumber;
+    const usernameWelcome = document.getElementById("user-welcome").innerText;
+    const username = usernameWelcome.substring(8);
+    console.log(username);
+    if(accToClosed === overflowAcc) {
+        document.getElementById('account-form').innerHTML +=`
+        <p>The overflow account cannot be the account that is being closed</p>`
+        return;
+    }
+    try {
+        const data = await fetch(`http://localhost:8080/web/bank/account/delete/target=${accToClosed},Overflow=${overflowAcc},User=${username},${userPin}`, {
+            method: "delete",
+            credentials: "include",
+            headers: {
+                "content-type": "application/json",
+                "Authorization": `Bearer ${localStorage.getItem("accessToken")}`
+            }
+        })
+
+        if(data.status === 400) {
+            document.getElementById('account-form').innerHTML += `
+            <p>${await data.text()}</p>`
+            return;
+        }
+
+        if(data.status === 401) {
+            await refresh();
+            return closeAccount();
+        }
+
+        if(data.status === 404) {
+            document.getElementById('account-form').innerHTML = `
+            <p>Entered Pin is incorrect</p>`
+        }
+
+        if(data.status === 422) {
+            document.getElementById('account-form').innerHTML = `
+            <p>Cannot close account with negetive balance</p>`
+        }
+
+        if(data.status === 500) {
+            document.getElementById('account-form').innerHTML = `
+            <p>Internal Server Error</p>`
+        }
+
+        const message = await data.text();
+        await loadUser();
+        document.getElementById('account-form').innerHTML = `
+        <p>${message}</p>`
+    } catch (ex) {
+        console.log(ex);
+    }
 
 }
 
@@ -238,7 +315,7 @@ async function openTransferForm() {
         <label id="action-type">Transfer</label><br>
         <label>Enter origin account number:</label>
         <select id="account-select"></select><br>
-        <label>Enter origin account number:</label>
+        <label>Enter destination account number:</label>
         <select id="account-select2"></select><br>
         <label>Enter cash Transfer:</label>
         <input id="injection" type="number" value=0><br>
@@ -445,8 +522,17 @@ async function oneAccountTransactions() {
                 return oneAccountTransactions()
             }
 
+            if(data.status === 204) {
+                document.getElementById('transaction-block').innerHTML += `<p>Account ${document.getElementById('accList').value} has no transactions</p>`
+                document.getElementById('transaction-block').innerHTML += `
+                <button id="retract-transactions" onclick="dispose(5)">Dispose</button>`
+                trabsactionsLoaded = true;
+                return
+            }
+
             const transactions = await data.json();
             console.log(transactions);
+            document.getElementById('transaction-block').innerHTML += `<h2>${document.getElementById('accList').value}</h2>`
             transactions.forEach((transaction) => {
                 document.getElementById('transaction-block').innerHTML += `
                 <h3>Type: ${transaction.type} | Ammount: ${transaction.transactionAmount} $ | Date: ${transaction.date}</h3>`
@@ -502,6 +588,7 @@ async function logout() {
 }
 
 openAccountBtn.addEventListener("click", openAccountForm);
+closeAccountBtn.addEventListener("click", closeAccountForm);
 hideAccountCreator.addEventListener("click", hideAccountForm);
 infoButton.addEventListener("click", loadInfo);
 depoBtn.addEventListener("click", openDepositForm);
