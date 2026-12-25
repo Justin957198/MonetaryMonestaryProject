@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles/inner_styles.css">
+    <link rel="stylesheet" href="styles/future_planning.css">
+    <script src="scripts/futurePlanning.js" defer></script>
+    <title>Monetary Planning</title>
+</head>
+<body>
+    <header id="home-header">
+        <h1>Future Planning</h1>
+        <nav id="home-nav">
+            <a href="home.html">Home</a> |
+            <a href="user.html">Account</a> |
+            <a>Products</a> |
+            <button id="logout">Logout</button>
+        </nav>
+    </header>
+    <hr>
+    <main id="future-planning">
+        <p id="error-comfirmation"></p>
+        <section id="currency-overview">
+            <h1>Financal Info</h1>
+            <p id="total-acc-money">Total Money: $ ----.-- | Number of Accounts: 0</p>
+            <a href="home.html">Home</a>
+        </section>
+        <section id="current-bills">
+            <h1>Bills or Payments</h1>
+            <Button id="create-bill" onclick="openBillForm()">Document Transaction</Button>
+            <Button id="delete-bill" onclick="openBillDeletionForm()">Delete Bill</Button>
+            <div id="form-area">
+                
+            </div>
+            <hr>
+            <div id="user-bills">
+
+            </div>
+
+        </section>
+    </main>
+    <hr>
+    <footer id="home-footer">
+        <a>Support</a> |
+        <a>Display</a>
+        <p>Created by Justin Johnson</p>
+    </footer>
+</body>
+</html>

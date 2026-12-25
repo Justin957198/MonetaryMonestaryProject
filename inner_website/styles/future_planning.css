@@ -1,0 +1,15 @@
+#future-planning {
+    background-color: rgb(86, 159, 255);
+    border: 2px solid rgb(255, 251, 0);
+    border-radius: 10px;
+    margin-left: 10%;
+    margin-right: 10%;
+    padding-left: 5%;
+    padding-right: 5%;
+}
+
+#user-bills {
+    height: 400px;
+    overflow-y: scroll;
+    scrollbar-color: rgb(17, 120, 255) rgb(86, 159, 255);
+}

@@ -1,5 +1,6 @@
 window.addEventListener("DOMContentLoaded", loadUser);
 const editInfoBtn = document.getElementById('edit-info');
+const lockUserAccountBtn = document.getElementById('lock-account');
 let formOpen = false;
 
 
@@ -110,4 +111,33 @@ async function updateUserInfo() {
     }
 }
 
+async function lockUserAccount() {
+    try {
+        const token = localStorage.getItem('accessToken')
+        const response = await fetch("http://localhost:8080/web/bank/user/lockAccount", {
+            method: "PUT",
+            credentials: "include",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            }
+        })
+
+        if(response.status === 401) {
+            await refresh()
+            return lockUserAccount()
+        }
+
+        if(!response.ok) {
+            console.log("ERROR")
+            return;
+        }
+
+        const message = await response.text()
+        document.getElementById('error-comfirmation').textContent = message;
+    } catch(ex) {
+        console.log(ex);
+    }
+}
+
 editInfoBtn.addEventListener("click", editForm)
+lockUserAccountBtn.addEventListener("click", lockUserAccount);

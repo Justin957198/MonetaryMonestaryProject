@@ -24,6 +24,8 @@ async function authenticate() {
         if(response.status === 401) {
             console.log("ERROR")
             document.getElementById('error-field').innerText = "Credentials incorrect";
+        } else if(response.status === 403) {
+            document.getElementById('error-field').innerText = "Account Locked please contact administrator";
         } else if(response.status === 503) {
             document.getElementById('error-field').innerText = "Server Unavaliable";
         }
